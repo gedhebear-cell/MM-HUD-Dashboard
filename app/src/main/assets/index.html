@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050505">
+<title>MM HUD Dashboard</title>
+<style>
+:root{--amber:#d99a22;--gold:#edb33c;--red:#982b25;--white:#d9dde2;--muted:#777;--bg:#050505}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+.dashboard{width:100vw;height:100vh;position:relative;background:#050505;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2vh 3vw 1vh;gap:2vh}
+.gauges{width:100%;height:79%;display:flex;align-items:center;justify-content:center;gap:2.2vw}
+.gauge{position:relative;aspect-ratio:1/1;flex:0 1 20%;max-width:20%;display:grid;place-items:center}
+.gauge svg{width:100%;height:100%;overflow:visible}
+.gauge.clock,.gauge.volume{flex-basis:19%;max-width:19%}.gauge.speed{flex-basis:47%;max-width:47%}
+.content{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.clock .content{inset:23% 10%}.volume .content{inset:24% 10%}.speed .content{inset:27% 14%}
+.time{font-size:clamp(20px,3.2vw,48px);font-weight:700;color:var(--gold);letter-spacing:-1px;white-space:nowrap}
+.date-line{width:90%;height:2px;background:var(--red);margin:5% 0 4%}
+.day{font-size:clamp(10px,1.3vw,20px);font-weight:700;color:var(--gold)}
+.date{font-size:clamp(9px,1.05vw,16px);font-weight:700;color:#aeb4bb;margin-top:3%}
+.speed-number{font-size:clamp(54px,8vw,118px);font-weight:700;line-height:.95;color:var(--gold);letter-spacing:-3px}
+.unit{font-size:clamp(17px,2.2vw,32px);color:#aeb4bb;margin-top:2%}
+.volume-icon{font-size:clamp(28px,3.8vw,56px);color:var(--gold);line-height:1}
+.volume-number{font-size:clamp(28px,4vw,58px);font-weight:700;color:var(--white);margin-top:7%}
+.status{position:absolute;bottom:12%;display:flex;gap:2vw;font-size:clamp(12px,1.5vw,22px);color:#b9bec4}
+.menu-wrap{height:13%;display:flex;align-items:center;justify-content:center}
+.menu-button{width:clamp(100px,13vw,190px);height:clamp(62px,8vw,100px);border:3px solid var(--gold);border-radius:20px;background:linear-gradient(145deg,#171717,#050505);box-shadow:0 0 15px #a66a1630,inset 0 0 10px #a66a1618;display:grid;place-items:center}
+.grid-icon{width:36%;aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;gap:12%}.grid-icon i{background:#e6e8eb;border-radius:3px}
+.gps-state{position:absolute;left:2%;bottom:1.5%;font-size:clamp(9px,.9vw,13px);color:#686868}
+.menu-panel{position:absolute;inset:5%;background:#101010f5;border:1px solid #79571d;border-radius:18px;z-index:5;display:none;padding:3%;box-shadow:0 0 40px #000}
+.menu-panel.open{display:block}.menu-head{display:flex;justify-content:space-between;align-items:center;font-size:clamp(18px,2vw,28px);color:var(--gold);margin-bottom:3%}
+.close{border:1px solid #555;background:#171717;color:white;border-radius:10px;padding:10px 18px;font-size:16px}
+.apps{height:82%;overflow:auto;display:grid;grid-template-columns:repeat(5,1fr);align-content:start;gap:12px}
+.app{min-height:90px;border:1px solid #343434;border-radius:14px;background:#171717;color:#ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:clamp(11px,1.2vw,17px);padding:8px;text-align:center}
+.app b{font-size:clamp(22px,2.5vw,36px);color:var(--gold)}
+@media(max-width:900px){.gauges{gap:0}.gauge.clock,.gauge.volume{flex-basis:21%;max-width:21%}.gauge.speed{flex-basis:50%;max-width:50%}.time{font-size:3.5vw}.speed-number{font-size:9vw}.apps{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main class="dashboard">
+<section class="gauges">
+<div class="gauge clock">
+<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="#080808" stroke="#666" stroke-width="2"/><circle cx="150" cy="150" r="132" fill="none" stroke="#252525" stroke-width="7"/><circle cx="150" cy="150" r="132" fill="none" stroke="#d99a22" stroke-width="5" stroke-dasharray="280 550" transform="rotate(-90 150 150)"/><circle cx="150" cy="150" r="132" fill="none" stroke="#982b25" stroke-width="5" stroke-dasharray="205 625" stroke-dashoffset="-300" transform="rotate(-90 150 150)"/><circle id="clockDot" cx="150" cy="18" r="6" fill="#edb33c"/><circle cx="150" cy="150" r="116" fill="none" stroke="#382a16" stroke-width="1.5"/></svg>
+<div class="content"><div class="time" id="time">--:--:--</div><div class="date-line"></div><div class="day" id="day">---</div><div class="date" id="date">-- --- ----</div></div>
+</div>
+<div class="gauge speed">
+<svg viewBox="0 0 600 600">
+<circle cx="300" cy="300" r="286" fill="#080808" stroke="#777" stroke-width="3"/><circle cx="300" cy="300" r="270" fill="none" stroke="#252525" stroke-width="12"/><circle cx="300" cy="300" r="258" fill="none" stroke="#982b25" stroke-width="5" stroke-dasharray="760 860" transform="rotate(135 300 300)"/><circle cx="300" cy="300" r="244" fill="none" stroke="#d99a22" stroke-width="5" stroke-dasharray="1530 4" transform="rotate(135 300 300)"/>
+<g id="ticks"></g><g id="labels"></g><circle cx="300" cy="300" r="164" fill="#050505" stroke="#555" stroke-width="3"/><circle cx="300" cy="300" r="154" fill="none" stroke="#982b25" stroke-width="3"/>
+<g id="needle" transform="rotate(0 300 300)"><path d="M300 300 L292 292 L296 112 L300 76 L304 112 L308 292 Z" fill="#c63a2b"/><circle cx="300" cy="300" r="12" fill="#b7b7b7" stroke="#333" stroke-width="4"/></g>
+</svg>
+<div class="content"><div class="speed-number" id="speed">0</div><div class="unit">km/h</div></div>
+<div class="status"><span>⛽</span><span>♨</span><span>▣</span><span>♙</span></div>
+</div>
+<div class="gauge volume">
+<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="#080808" stroke="#666" stroke-width="2"/><circle cx="150" cy="150" r="132" fill="none" stroke="#242424" stroke-width="18"/><circle id="volumeArc" cx="150" cy="150" r="132" fill="none" stroke="#d99a22" stroke-width="18" stroke-dasharray="0 830" stroke-linecap="butt" transform="rotate(135 150 150)"/><circle cx="150" cy="150" r="108" fill="none" stroke="#382a16" stroke-width="1.5"/></svg>
+<div class="content"><div class="volume-icon">◖))</div><div class="volume-number" id="volume">--%</div></div>
+</div>
+</section>
+<section class="menu-wrap"><button class="menu-button" id="menuButton" aria-label="Menu aplikasi"><span class="grid-icon"><i></i><i></i><i></i><i></i></span></button></section>
+<div class="gps-state" id="gpsState">GPS: menunggu izin lokasi…</div>
+<section class="menu-panel" id="menuPanel"><div class="menu-head"><strong>MENU APLIKASI</strong><button class="close" id="closeMenu">TUTUP ✕</button></div><div class="apps" id="apps"><div class="app"><b>⌛</b>Memuat aplikasi…</div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const days=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
+const months=['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+function clockTick(){const d=new Date();$('time').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');$('day').textContent=days[d.getDay()];$('date').textContent=String(d.getDate()).padStart(2,'0')+' '+months[d.getMonth()]+' '+d.getFullYear();const a=d.getSeconds()*6*Math.PI/180-Math.PI/2;$('clockDot').setAttribute('cx',150+132*Math.cos(a));$('clockDot').setAttribute('cy',150+132*Math.sin(a));}
+clockTick();setInterval(clockTick,250);
+const ns='http://www.w3.org/2000/svg';const ticks=$('ticks'),labels=$('labels');
+for(let i=0;i<=48;i++){const a=(135+i*270/48)*Math.PI/180,major=i%4===0,r1=major?218:228,r2=244;const l=document.createElementNS(ns,'line');l.setAttribute('x1',300+r1*Math.cos(a));l.setAttribute('y1',300+r1*Math.sin(a));l.setAttribute('x2',300+r2*Math.cos(a));l.setAttribute('y2',300+r2*Math.sin(a));l.setAttribute('stroke',major?'#e0a52c':'#98701f');l.setAttribute('stroke-width',major?5:2);ticks.appendChild(l);if(major){const t=document.createElementNS(ns,'text');t.setAttribute('x',300+194*Math.cos(a));t.setAttribute('y',308+194*Math.sin(a));t.setAttribute('text-anchor','middle');t.setAttribute('font-size','27');t.setAttribute('font-weight','700');t.setAttribute('fill','#cbd0d5');t.textContent=i*5;labels.appendChild(t);}}
+let displayed=0,target=0;
+function animateSpeed(){displayed+=(target-displayed)*.18;$('speed').textContent=Math.round(displayed);const angle=135+Math.max(0,Math.min(240,displayed))/240*270;$('needle').setAttribute('transform',`rotate(${angle+90} 300 300)`);requestAnimationFrame(animateSpeed)}requestAnimationFrame(animateSpeed);
+window.hudGpsUpdate=(kmh,status)=>{if(kmh!==null&&Number.isFinite(kmh))target=Math.max(0,Math.min(240,kmh));$('gpsState').textContent='GPS: '+status;};
+window.hudVolumeUpdate=(pct)=>{const p=Math.max(0,Math.min(100,Number(pct)||0));$('volume').textContent=p+'%';const circumference=2*Math.PI*132;const arc=circumference*.72*p/100;$('volumeArc').setAttribute('stroke-dasharray',arc+' '+circumference);};
+function updateVolume(){try{if(window.AndroidHUD&&AndroidHUD.getMusicVolume)window.hudVolumeUpdate(AndroidHUD.getMusicVolume());}catch(e){}}
+setInterval(updateVolume,1500);updateVolume();
+function loadApps(){const el=$('apps');try{if(!window.AndroidHUD||!AndroidHUD.getLaunchableApps){el.innerHTML='<div class="app">Menu aplikasi tersedia di APK Android</div>';return;}const apps=JSON.parse(AndroidHUD.getLaunchableApps());el.innerHTML='';apps.forEach(a=>{const b=document.createElement('button');b.className='app';const icon=document.createElement('b');icon.textContent='▣';const label=document.createElement('span');label.textContent=a.label;b.append(icon,label);b.onclick=()=>AndroidHUD.openApp(a.packageName);el.appendChild(b);});}catch(e){el.textContent='Aplikasi tidak dapat dimuat';}}
+$('menuButton').onclick=()=>{$('menuPanel').classList.add('open');loadApps();};$('closeMenu').onclick=()=>$('menuPanel').classList.remove('open');
+</script>
+</body></html>
